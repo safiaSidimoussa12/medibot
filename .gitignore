@@ -1,0 +1,76 @@
+# ========================
+# Environnement virtuel
+# ========================
+venvChat/
+venv/
+env/
+.env/
+.venv/
+
+# ========================
+# Variables d'environnement
+# ========================
+.env
+.env.local
+.env.production
+
+# ========================
+# Base de données SQLite
+# ========================
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# ========================
+# Données NLTK téléchargées
+# ========================
+nltk_data/
+
+# ========================
+# Fichiers de build / dist
+# ========================
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ========================
+# IDEs & éditeurs
+# ========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+
+# ========================
+# Fichiers uploadés / générés
+# ========================
+uploads/
+static/uploads/
+
+# ========================
+# Coverage & tests
+# ========================
+.coverage
+htmlcov/
+.pytest_cache/

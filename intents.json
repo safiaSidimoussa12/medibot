@@ -1,0 +1,153 @@
+{
+    "intents": [
+      {
+        "tag": "greeting",
+        "patterns": [
+          "Hi",
+          "Hey",
+          "How are you",
+          "Hello",
+          "Good day",
+          "What's up",
+          "Greetings"
+        ],
+        "responses": [
+          "Hello! How can I assist you with your health concerns today?",
+          "Hi there! What health issue would you like help with today?",
+          "Hello! Would you like to discuss a health condition or schedule an appointment?"
+        ]
+      },
+      {
+        "tag": "goodbye",
+        "patterns": [
+          "Bye",
+          "See you later",
+          "Goodbye",
+          "Thanks, bye",
+          "Exit",
+          "End"
+        ],
+        "responses": [
+          "Goodbye! Take care of your health!",
+          "Have a nice day! Remember to stay healthy!",
+          "Bye! Feel free to return if you have more health questions!"
+        ]
+      },
+      {
+        "tag": "thanks",
+        "patterns": [
+          "Thanks",
+          "Thank you",
+          "That's helpful",
+          "Appreciate it",
+          "Thanks for the help"
+        ],
+        "responses": [
+          "You're welcome! Is there anything else I can help with?",
+          "Happy to help! Any other health concerns I can address?",
+          "My pleasure! Let me know if you need more health information."
+        ]
+      },
+      {
+        "tag": "medical_checkup",
+        "patterns": [
+          "I want a medical checkup",
+          "Medical check",
+          "Checkup",
+          "Check up",
+          "Health check",
+          "Medical check-up"
+        ],
+        "responses": [
+          "I can help you with a basic medical check-up. What specific condition would you like me to ask about?"
+        ]
+      },
+      {
+        "tag": "appointment",
+        "patterns": [
+          "I need an appointment",
+          "Book appointment",
+          "Schedule a visit",
+          "Make an appointment",
+          "Appointment booking",
+          "See a doctor",
+          "Book a consultation"
+        ],
+        "responses": [
+          "I can help you schedule an appointment. Please provide your details through the form."
+        ]
+      },
+      {
+        "tag": "fever",
+        "patterns": [
+          "I have a fever",
+          "Fever symptoms",
+          "High temperature",
+          "Feeling hot",
+          "Temperature is high",
+          "Fever and chills"
+        ],
+        "responses": [
+          "I'll ask you some questions about your fever to provide better guidance."
+        ]
+      },
+      {
+        "tag": "headache",
+        "patterns": [
+          "I have a headache",
+          "My head hurts",
+          "Migraine",
+          "Head pain",
+          "Severe headache",
+          "Tension headache"
+        ],
+        "responses": [
+          "I'll ask you some questions about your headache to provide better advice."
+        ]
+      },
+      {
+        "tag": "diabetes",
+        "patterns": [
+          "Diabetes symptoms",
+          "Blood sugar",
+          "Diabetes",
+          "Excessive thirst",
+          "Frequent urination",
+          "Type 2 diabetes",
+          "High blood sugar"
+        ],
+        "responses": [
+          "I'll ask you some questions about diabetes symptoms to provide better guidance."
+        ]
+      },
+      {
+        "tag": "covid",
+        "patterns": [
+          "Covid symptoms",
+          "Covid-19",
+          "Coronavirus",
+          "Loss of taste",
+          "Covid test",
+          "Shortness of breath",
+          "Covid vaccination"
+        ],
+        "responses": [
+          "I'll ask you some questions about COVID-19 symptoms to provide better advice."
+        ]
+      },
+      {
+        "tag": "help",
+        "patterns": [
+          "Help",
+          "What can you do",
+          "How do you work",
+          "What help can you provide",
+          "Features",
+          "Capabilities"
+        ],
+        "responses": [
+          "I can help with basic medical guidance for conditions like fever, headache, diabetes, and COVID-19. I can also help you schedule appointments."
+        ]
+      }
+    ]
+  }
