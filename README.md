@@ -1,15 +1,17 @@
 # 🏥 MediBOT — Assistant Médical Intelligent
 
-MediBOT est une application web de chatbot médical développée avec **Flask** (Python) et **SQLite**. Elle permet aux utilisateurs de consulter leurs symptômes, obtenir des recommandations médicales personnalisées, prendre des rendez-vous, et consulter leur historique de santé.
+MediBOT est une application web de chatbot médical propulsée par **Flask**, **Groq (LLaMA 3.3)** et **ChromaDB**. L'utilisateur peut décrire ses symptômes en langage naturel, recevoir des conseils médicaux générés par un vrai LLM, prendre des rendez-vous, et bénéficier d'une **mémoire de santé persistante** entre les conversations.
 
 ---
 
 ## 📋 Table des matières
 
 - [Fonctionnalités](#fonctionnalités)
-- [Architecture du projet](#architecture-du-projet)
+- [Architecture](#architecture)
+- [Stack technique](#stack-technique)
 - [Prérequis](#prérequis)
 - [Installation](#installation)
+- [Configuration](#configuration)
 - [Lancement](#lancement)
 - [Utilisation](#utilisation)
 - [Structure des fichiers](#structure-des-fichiers)
@@ -21,40 +23,44 @@ MediBOT est une application web de chatbot médical développée avec **Flask** 
 ## ✨ Fonctionnalités
 
 - **Authentification** : Inscription et connexion sécurisées avec hachage de mot de passe (Werkzeug)
-- **Bilan médical interactif** : Questionnaires guidés pour 6 pathologies (Fièvre, Diabète, Maux de tête, Covid-19, Asthme, Grippe)
-- **Recommandations personnalisées** : Conseils médicaux adaptés aux réponses de l'utilisateur avec suggestions de médecins spécialistes en Algérie
-- **Prise de rendez-vous** : Formulaire de réservation avec validation des créneaux (heures ouvrables, jours de semaine, gestion des conflits)
+- **Chat en langage naturel** : Propulsé par LLaMA 3.3 via Groq — plus de boutons figés, le bot comprend n'importe quelle phrase
+- **Mémoire court terme** : Se souvient de tout ce qui a été dit dans la conversation courante
+- **Mémoire long terme (ChromaDB)** : Se souvient des anciens symptômes de l'utilisateur même après une nouvelle conversation
+- **Conseils médicaux personnalisés** : Le LLM adapte ses réponses à l'historique de santé de l'utilisateur
+- **Prise de rendez-vous** : Formulaire avec validation des créneaux (heures ouvrables, gestion des conflits)
 - **Historique des conversations** : Sauvegarde et rechargement des conversations précédentes
-- **Historique de santé** : Synthèse des anciens bilans médicaux regroupés par pathologie
 - **Interface chat** : Boutons d'action (like, dislike, copie), indicateur de frappe, design responsive
 
 ---
 
-## 🏗️ Architecture du projet
+## 🏗️ Architecture
 
 ```
-medibot/
-│
-├── main.py                  # Point d'entrée de l'application
-├── app.py                   # Configuration Flask + SQLAlchemy
-├── routes.py                # Définition de toutes les routes HTTP
-├── chat.py                  # Logique du chatbot (état, flux, génération des réponses)
-├── models.py                # Modèles SQLAlchemy (User, Conversation, Message, Appointment)
-├── nltk_utils.py            # Utilitaires NLP (tokenisation, stemming, bag of words)
-├── create_user.py           # Script pour créer un utilisateur admin initial
-├── intents.json             # Intentions de base pour la reconnaissance du langage naturel
-├── requirements.txt         # Dépendances Python
-│
-├── templates/
-│   ├── base.html            # Interface principale du chatbot
-│   └── login.html           # Page de connexion / inscription
-│
-└── static/
-    ├── app.js               # Logique JavaScript du chat (envoi, affichage, formulaires)
-    ├── app2.js              # Logique JavaScript de la page login (basculement sign-in/sign-up)
-    ├── style.css            # Styles de l'interface chat
-    └── style2.css           # Styles de la page login
+Utilisateur
+    ↓
+Flask (backend)
+    ↓
+chat.py (orchestration)
+    ├── Groq API → LLaMA 3.3 70B (génération des réponses)
+    ├── ChromaDB (mémoire vectorielle persistante des symptômes)
+    └── SentenceTransformers — all-MiniLM-L6-v2 (embeddings locaux)
+    ↓
+SQLite (conversations, messages, rendez-vous, utilisateurs)
 ```
+
+---
+
+## 🛠️ Stack technique
+
+| Composant | Technologie | Rôle |
+|---|---|---|
+| Backend | Flask 2.3 | Serveur web, routes, sessions |
+| LLM | LLaMA 3.3 70B via Groq | Compréhension et génération de réponses |
+| Mémoire long terme | ChromaDB | Base vectorielle persistante des symptômes |
+| Embeddings | all-MiniLM-L6-v2 | Vectorisation locale des textes |
+| Base de données | SQLite + SQLAlchemy | Utilisateurs, conversations, rendez-vous |
+| Auth | Werkzeug | Hachage des mots de passe |
+| Frontend | HTML/CSS/JS vanilla | Interface de chat |
 
 ---
 
@@ -62,6 +68,7 @@ medibot/
 
 - Python 3.8+
 - pip
+- Un compte Groq gratuit → https://console.groq.com
 
 ---
 
@@ -74,12 +81,12 @@ git clone <url-du-repo>
 cd medibot
 ```
 
-**2. Créer un environnement virtuel (recommandé)**
+**2. Créer un environnement virtuel**
 
 ```bash
-python -m venv venv
-source venv/bin/activate        # Linux/macOS
-venv\Scripts\activate           # Windows
+python -m venv venvChat
+venvChat\Scripts\activate        # Windows
+source venvChat/bin/activate     # Linux/macOS
 ```
 
 **3. Installer les dépendances**
@@ -88,23 +95,20 @@ venv\Scripts\activate           # Windows
 pip install -r requirements.txt
 ```
 
-Les dépendances principales sont :
+---
 
-| Package | Version | Rôle |
-|---|---|---|
-| flask | 2.3.3 | Framework web |
-| flask-sqlalchemy | 3.1.1 | ORM base de données |
-| nltk | 3.8.1 | Traitement du langage naturel |
-| numpy | ≥1.24 | Calculs vectoriels (bag of words) |
-| werkzeug | (inclus) | Hachage des mots de passe |
+## 🔑 Configuration
 
-**4. Créer l'utilisateur administrateur initial (optionnel)**
+Créer un fichier **`.env`** à la racine du projet :
 
-```bash
-python create_user.py
+```
+GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxxxx
 ```
 
-Cela crée un compte `admin` / `admin123` si aucun utilisateur n'existe.
+Pour obtenir la clé :
+1. Aller sur https://console.groq.com
+2. Menu **API Keys** → **Create API Key**
+3. Copier la clé (commence par `gsk_`)
 
 ---
 
@@ -114,41 +118,83 @@ Cela crée un compte `admin` / `admin123` si aucun utilisateur n'existe.
 python main.py
 ```
 
-L'application démarre sur **http://127.0.0.1:5000**.
+L'application démarre sur **http://127.0.0.1:5000**
 
-La base de données SQLite (`chatbot.db`) est créée automatiquement au premier lancement.
+> ⚠️ Au **premier lancement**, le modèle `all-MiniLM-L6-v2` (~90MB) est téléchargé automatiquement. Attendre quelques secondes avant d'envoyer un message.
+
+La base de données SQLite (`chatbot.db`) et le dossier vectoriel (`chroma_db/`) sont créés automatiquement.
 
 ---
 
 ## 🖥️ Utilisation
 
-1. Accéder à `http://127.0.0.1:5000` — redirige vers la page de connexion
-2. **S'inscrire** (onglet Sign up) ou **se connecter** avec un compte existant
-3. Une fois connecté, l'interface de chat s'ouvre avec un message de bienvenue proposant trois actions :
-
-| Action | Description |
-|---|---|
-| **Medical check-up** | Lance un questionnaire sur une pathologie (Fièvre, Diabète, Maux de tête, Covid-19, Asthme, Grippe) |
-| **Take an appointment** | Affiche un formulaire de réservation de créneau |
-| **Health History** | Affiche le résumé de tous les anciens bilans médicaux |
-
-4. L'icône **+** crée une nouvelle conversation, l'icône **historique** permet de recharger une ancienne conversation.
+1. Accéder à `http://127.0.0.1:5000` → redirige vers la page de connexion
+2. **S'inscrire** ou **se connecter**
+3. Décrire ses symptômes librement en langage naturel — ex: *"I have a fever and headache since 2 days"*
+4. Le bot pose des questions de suivi et fournit des conseils adaptés
+5. L'icône **+** crée une nouvelle conversation (la mémoire de santé est conservée)
+6. L'icône **historique** permet de recharger une ancienne conversation
 
 ---
 
 ## 🗃️ Structure des fichiers
 
-### `chat.py` — Cœur du chatbot
+```
+medibot/
+│
+├── main.py                  # Point d'entrée
+├── app.py                   # Configuration Flask + SQLAlchemy
+├── routes.py                # Toutes les routes HTTP
+├── chat.py                  # LLM + mémoire court/long terme
+├── models.py                # Modèles SQLAlchemy
+├── nltk_utils.py            # Utilitaires NLP (legacy)
+├── create_user.py           # Script création utilisateur admin
+├── intents.json             # Intentions de base (legacy)
+├── requirements.txt         # Dépendances Python
+├── .env                     # Clé API Groq (non versionné)
+│
+├── chroma_db/               # Mémoire vectorielle persistante (auto-créé)
+│
+├── templates/
+│   ├── base.html            # Interface chat
+│   └── login.html           # Page connexion / inscription
+│
+└── static/
+    ├── app.js               # Logique JavaScript du chat
+    ├── app2.js              # Logique JavaScript login
+    ├── style.css            # Styles interface chat
+    └── style2.css           # Styles page login
+```
 
-Gère l'état de chaque utilisateur via un dictionnaire `user_states` en mémoire. Le flux de conversation suit une machine à états :
+### `chat.py` — Cœur intelligent
 
-- `welcome` → affichage du message d'accueil
-- `medical_questions` → questionnaire guidé (options, cases à cocher, saisie libre)
-- `completed` → génération des conseils médicaux
+| Fonction | Rôle |
+|---|---|
+| `get_response(message, user_id)` | Appel LLM avec contexte court + long terme |
+| `save_health_entry(user_id, symptoms)` | Sauvegarde les symptômes dans ChromaDB |
+| `get_health_context(user_id, message)` | Récupère les 3 entrées santé les plus pertinentes |
+| `reset_conversation(user_id)` | Réinitialise l'historique de session |
 
-Contient également les flux de questions pour chaque pathologie (`medical_checkup_flow`) et la logique de génération des conseils (`generate_medical_advice`).
+---
 
-### `routes.py` — Routes Flask
+## 🗄️ Base de données
+
+Deux systèmes de stockage coexistent :
+
+**SQLite** (via SQLAlchemy) — données structurées :
+- `User` : id, username, email, password, created_at
+- `Conversation` : id, user_id, timestamp
+- `Message` : id, conversation_id, user_message, bot_message, timestamp
+- `Appointment` : id, name, phone, date, time, reason, created_at
+
+**ChromaDB** — mémoire vectorielle :
+- Collection `health_history` : symptômes encodés par `all-MiniLM-L6-v2`
+- Indexés par `user_id` et `timestamp`
+- Requête par similarité sémantique avant chaque réponse LLM
+
+---
+
+## 🔌 API & Routes
 
 | Route | Méthode | Description |
 |---|---|---|
@@ -156,53 +202,36 @@ Contient également les flux de questions pour chaque pathologie (`medical_check
 | `/login` | GET, POST | Authentification |
 | `/register` | POST | Inscription |
 | `/logout` | GET | Déconnexion |
-| `/chat` | GET | Interface de chat (session requise) |
-| `/predict` | POST | Traitement d'un message utilisateur |
+| `/chat` | GET | Interface de chat |
+| `/predict` | POST | Traitement d'un message (LLM + ChromaDB) |
 | `/reset-chat` | POST | Nouvelle conversation |
-| `/get-chat-history` | GET | Historique des conversations |
+| `/get-chat-history` | GET | Liste des conversations |
 | `/get-conversation/<id>` | GET | Charger une conversation |
 | `/save-appointment` | POST | Enregistrer un rendez-vous |
 
-### `models.py` — Modèles de base de données
-
-- **User** : id, username, email, password (haché), created_at
-- **Conversation** : id, user_id, timestamp
-- **Message** : id, conversation_id, user_message, bot_message, timestamp
-- **Appointment** : id, name, phone, date, time, reason, created_at
-
 ---
 
-## 🗄️ Base de données
+## 📦 requirements.txt
 
-Le projet utilise **SQLite** via SQLAlchemy. Le fichier `chatbot.db` est généré automatiquement dans le répertoire de travail au démarrage.
-
-Pour passer à PostgreSQL ou MySQL, modifier la ligne suivante dans `app.py` :
-
-```python
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///chatbot.db"
-# Exemple PostgreSQL :
-# app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://user:password@localhost/medibot"
+```
+flask==2.3.3
+flask-sqlalchemy==3.1.1
+groq
+python-dotenv
+langchain
+langchain-community
+chromadb
+sentence-transformers
+nltk==3.8.1
+numpy>=1.24
 ```
 
 ---
 
 ## 🔒 Sécurité
 
-- Les mots de passe sont hachés avec `werkzeug.security.generate_password_hash`
-- Les routes sensibles vérifient la session Flask (`session['user_id']`)
-- La clé secrète Flask (`app.secret_key`) doit être modifiée pour la production
+- Mots de passe hachés avec `werkzeug.security`
+- Routes protégées par session Flask
+- Clé API stockée dans `.env` (jamais versionné)
 
-> ⚠️ **Pour la production** : remplacer la clé secrète par une valeur aléatoire forte et configurer HTTPS.
-
----
-
-## 🩺 Pathologies supportées
-
-| Pathologie | Nombre de questions | Type de questions |
-|---|---|---|
-| Fièvre | 5 | Options, cases à cocher, texte libre |
-| Diabète | 5 | Options |
-| Maux de tête | 5 | Options, cases à cocher |
-| Covid-19 | 5 | Options |
-| Asthme | 5 | Options |
-| Grippe | 6 | Options |
+> ⚠️ **Production** : remplacer `app.secret_key` par une valeur aléatoire forte et configurer HTTPS.
