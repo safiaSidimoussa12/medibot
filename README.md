@@ -1,6 +1,6 @@
-# 🏥 MediBOT — Assistant Médical Intelligent
+# 🏥 MediBOT — Assistant Médical Intelligent (v2)
 
-MediBOT est une application web de chatbot médical propulsée par **Flask**, **Groq (LLaMA 3.3)** et **ChromaDB**. L'utilisateur peut décrire ses symptômes en langage naturel, recevoir des conseils médicaux générés par un vrai LLM, prendre des rendez-vous, et bénéficier d'une **mémoire de santé persistante** entre les conversations.
+MediBOT est une application web de chatbot médical propulsée par **Flask**, **Groq (LLaMA 3.3)** et **ChromaDB**. L'utilisateur peut décrire ses symptômes en langage naturel, recevoir des conseils médicaux générés par un vrai LLM, et bénéficier d'une **mémoire de santé persistante** entre les conversations.
 
 ---
 
@@ -17,17 +17,17 @@ MediBOT est une application web de chatbot médical propulsée par **Flask**, **
 - [Structure des fichiers](#structure-des-fichiers)
 - [Base de données](#base-de-données)
 - [API & Routes](#api--routes)
+- [Limitations connues](#limitations-connues)
 
 ---
 
 ## ✨ Fonctionnalités
 
 - **Authentification** : Inscription et connexion sécurisées avec hachage de mot de passe (Werkzeug)
-- **Chat en langage naturel** : Propulsé par LLaMA 3.3 via Groq — plus de boutons figés, le bot comprend n'importe quelle phrase
+- **Chat en langage naturel** : Propulsé par LLaMA 3.3 via Groq — le bot comprend n'importe quelle phrase
 - **Mémoire court terme** : Se souvient de tout ce qui a été dit dans la conversation courante
 - **Mémoire long terme (ChromaDB)** : Se souvient des anciens symptômes de l'utilisateur même après une nouvelle conversation
 - **Conseils médicaux personnalisés** : Le LLM adapte ses réponses à l'historique de santé de l'utilisateur
-- **Prise de rendez-vous** : Formulaire avec validation des créneaux (heures ouvrables, gestion des conflits)
 - **Historique des conversations** : Sauvegarde et rechargement des conversations précédentes
 - **Interface chat** : Boutons d'action (like, dislike, copie), indicateur de frappe, design responsive
 
@@ -48,6 +48,7 @@ chat.py (orchestration)
 SQLite (conversations, messages, rendez-vous, utilisateurs)
 ```
 
+
 ---
 
 ## 🛠️ Stack technique
@@ -55,7 +56,7 @@ SQLite (conversations, messages, rendez-vous, utilisateurs)
 | Composant | Technologie | Rôle |
 |---|---|---|
 | Backend | Flask 2.3 | Serveur web, routes, sessions |
-| LLM | LLaMA 3.3 70B via Groq | Compréhension et génération de réponses |
+| LLM | LLaMA 3.3 70B via Groq | Compréhension et génération de réponses médicales |
 | Mémoire long terme | ChromaDB | Base vectorielle persistante des symptômes |
 | Embeddings | all-MiniLM-L6-v2 | Vectorisation locale des textes |
 | Base de données | SQLite + SQLAlchemy | Utilisateurs, conversations, rendez-vous |
@@ -130,10 +131,10 @@ La base de données SQLite (`chatbot.db`) et le dossier vectoriel (`chroma_db/`)
 
 1. Accéder à `http://127.0.0.1:5000` → redirige vers la page de connexion
 2. **S'inscrire** ou **se connecter**
-3. Décrire ses symptômes librement en langage naturel — ex: *"I have a fever and headache since 2 days"*
+3. Décrire ses symptômes librement — ex: *"I have a fever and headache since 2 days"*
 4. Le bot pose des questions de suivi et fournit des conseils adaptés
-5. L'icône **+** crée une nouvelle conversation (la mémoire de santé est conservée)
-6. L'icône **historique** permet de recharger une ancienne conversation
+5. L'icône **+** crée une nouvelle conversation (la mémoire de santé ChromaDB est conservée)
+7. L'icône **historique** permet de recharger une ancienne conversation
 
 ---
 
@@ -147,9 +148,9 @@ medibot/
 ├── routes.py                # Toutes les routes HTTP
 ├── chat.py                  # LLM + mémoire court/long terme
 ├── models.py                # Modèles SQLAlchemy
-├── nltk_utils.py            # Utilitaires NLP (legacy)
+├── nltk_utils.py            # Utilitaires NLP (legacy, non utilisé)
 ├── create_user.py           # Script création utilisateur admin
-├── intents.json             # Intentions de base (legacy)
+├── intents.json             # Intentions de base (legacy, non utilisé)
 ├── requirements.txt         # Dépendances Python
 ├── .env                     # Clé API Groq (non versionné)
 │
@@ -207,7 +208,7 @@ Deux systèmes de stockage coexistent :
 | `/reset-chat` | POST | Nouvelle conversation |
 | `/get-chat-history` | GET | Liste des conversations |
 | `/get-conversation/<id>` | GET | Charger une conversation |
-| `/save-appointment` | POST | Enregistrer un rendez-vous |
+| `/save-appointment` | POST | Route existante — non accessible via l'interface actuelle |
 
 ---
 
@@ -225,6 +226,13 @@ sentence-transformers
 nltk==3.8.1
 numpy>=1.24
 ```
+
+---
+
+## ⚠️ Limitations connues
+
+- **Mémoire ChromaDB** : La détection automatique de symptômes est basée sur des mots-clés. Des symptômes décrits de façon très indirecte peuvent ne pas être détectés et sauvegardés.
+- **Pas de GPU local requis** : Tout tourne sur le cloud Groq (gratuit) — aucun calcul LLM en local.
 
 ---
 
